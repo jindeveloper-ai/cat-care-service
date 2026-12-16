@@ -1499,6 +1499,77 @@ input {
   line-height: 1.5;
 }
 
+/* ---------- Kcal Reference Table & Treat Stepper ---------- */
+.kcal-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-m);
+}
+
+.kcal-table {
+  width: 100%;
+  min-width: 360px;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: right;
+}
+
+.kcal-table th,
+.kcal-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--color-grey-200);
+  white-space: nowrap;
+}
+
+.kcal-table thead th {
+  background: var(--color-grey-50);
+  color: var(--color-grey-600);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kcal-table tbody th,
+.kcal-table thead th:first-child {
+  text-align: left;
+}
+
+.kcal-table tbody tr:last-child th,
+.kcal-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.kcal-table__row--active {
+  background: var(--color-brand-weak);
+  color: var(--color-brand-text);
+  font-weight: 700;
+}
+
+.kcal-table__cell--strong {
+  color: var(--color-care-green-text);
+  font-weight: 700;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.stepper .btn--s {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.stepper__val {
+  min-width: 20px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 /* ---------- Home Body (UI-001 Quick Log / Reminders / Report) ---------- */
 .home-stack {
   display: flex;

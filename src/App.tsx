@@ -5,6 +5,7 @@ import { Header } from "./components/layout/Header";
 import { CatBodyCompareSection } from "./components/sections/CatBodyCompareSection";
 import { HeroSection } from "./components/sections/HeroSection";
 import { HomeBodySection } from "./components/sections/HomeBodySection";
+import { KcalGuideBodySection } from "./components/sections/KcalGuideBodySection";
 import { KcalGuideHero } from "./components/sections/KcalGuideHero";
 import { WeightGuideBodySection } from "./components/sections/WeightGuideBodySection";
 import { WeightGuideHero } from "./components/sections/WeightGuideHero";
@@ -197,7 +198,10 @@ function App() {
             />
           </div>
         ) : normalized === "/guide/kcal" ? (
-          <KcalGuideHero cat={store.catSnapshot} onNavigate={navigate} />
+          <div className="home-stack">
+            <KcalGuideHero cat={store.catSnapshot} onNavigate={navigate} />
+            <KcalGuideBodySection cat={store.catSnapshot} onNavigate={navigate} />
+          </div>
         ) : (
           <section className="route-card" aria-live="polite">
             <Badge tone="green">{route?.eyebrow ?? "안내"}</Badge>
