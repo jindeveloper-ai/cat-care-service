@@ -8,8 +8,11 @@ import type {
   AuthSession,
   CatHealthLog,
   CatHealthLogInput,
+  CatReminder,
   HealthLogType,
   MealPortion,
+  ReminderCategory,
+  RepeatRule,
   StoolStatus,
 } from "./mypage.types";
 import { validateEmail, validateNickname, validatePassword } from "./mypage.validation";
@@ -41,6 +44,18 @@ interface DbLogRow {
   medication_note: string | null;
   activity_mood: ActivityMood | null;
   symptom_vet_memo: string | null;
+  created_at: string;
+}
+
+interface DbReminderRow {
+  reminder_id: string;
+  category: ReminderCategory;
+  title: string;
+  scheduled_at: string;
+  repeat_rule: RepeatRule;
+  is_enabled: boolean;
+  last_completed_at: string | null;
+  memo: string | null;
 }
 
 const DEFAULT_HERO_CAT: HeroCatSnapshot = {
@@ -76,7 +91,30 @@ function mapLogRow(row: DbLogRow): CatHealthLog {
     medicationNote: row.medication_note,
     activityMood: row.activity_mood,
     symptomVetMemo: row.symptom_vet_memo,
+    createdAt: row.created_at,
   };
+}
+
+function mapReminderRow(row: DbReminderRow): CatReminder {
+  return {
+    reminderId: row.reminder_id,
+    category: row.category,
+    title: row.title,
+    scheduledAt: row.scheduled_at,
+    repeatRule: row.repeat_rule,
+    isEnabled: row.is_enabled,
+    lastCompletedAt: row.last_completed_at,
+    memo: row.memo,
+  };
+}
+
+function advanceReminderSchedule(iso: string, rule: RepeatRule): string {
+  const next = new Date(iso);
+  if (Number.isNaN(next.getTime())) return new Date().toISOString();
+  if (rule === "DAILY") next.setUTCDate(next.getUTCDate() + 1);
+  else if (rule === "WEEKLY") next.setUTCDate(next.getUTCDate() + 7);
+  else if (rule === "MONTHLY") next.setUTCMonth(next.getUTCMonth() + 1);
+  return next.toISOString();
 }
 
 function resizeImageToBlob(file: File): Promise<Blob> {
@@ -137,6 +175,7 @@ export function useMypageStore() {
   const [session, setSession] = useState<AuthSession | null>(null);
   const [catRow, setCatRow] = useState<DbCatRow | null>(null);
   const [logs, setLogs] = useState<CatHealthLog[]>([]);
+  const [reminders, setReminders] = useState<CatReminder[]>([]);
 
   const loadUserData = useCallback(async (user: User, accessToken: string) => {
     const { data: profile } = await supabase
@@ -170,19 +209,31 @@ export function useMypageStore() {
     setCatRow(catData ?? null);
 
     if (catData) {
-      const { data: logData } = await supabase
-        .from("diet_weight_logs")
-        .select(
-          "log_id, log_date, log_type, weight_kg, meal_portion, meal_kcal, treat_tag, stool_status, water_ml, medication_note, activity_mood, symptom_vet_memo",
-        )
-        .eq("cat_id", catData.cat_id)
-        .order("log_date", { ascending: false })
-        .order("created_at", { ascending: false })
-        .returns<DbLogRow[]>();
+      const [{ data: logData }, { data: reminderData }] = await Promise.all([
+        supabase
+          .from("diet_weight_logs")
+          .select(
+            "log_id, log_date, log_type, weight_kg, meal_portion, meal_kcal, treat_tag, stool_status, water_ml, medication_note, activity_mood, symptom_vet_memo, created_at",
+          )
+          .eq("cat_id", catData.cat_id)
+          .order("log_date", { ascending: false })
+          .order("created_at", { ascending: false })
+          .returns<DbLogRow[]>(),
+        supabase
+          .from("reminders")
+          .select(
+            "reminder_id, category, title, scheduled_at, repeat_rule, is_enabled, last_completed_at, memo",
+          )
+          .eq("cat_id", catData.cat_id)
+          .order("scheduled_at", { ascending: true })
+          .returns<DbReminderRow[]>(),
+      ]);
 
       setLogs((logData ?? []).map(mapLogRow));
+      setReminders((reminderData ?? []).map(mapReminderRow));
     } else {
       setLogs([]);
+      setReminders([]);
     }
   }, []);
 
@@ -214,6 +265,7 @@ export function useMypageStore() {
         setSession(null);
         setCatRow(null);
         setLogs([]);
+        setReminders([]);
       }
     });
 
@@ -365,6 +417,7 @@ export function useMypageStore() {
     setSession(null);
     setCatRow(null);
     setLogs([]);
+    setReminders([]);
   }, []);
 
   const updateAccount = useCallback(
@@ -579,11 +632,91 @@ export function useMypageStore() {
     [session, refreshCatAndLogs],
   );
 
+  const seedDefaultReminders = useCallback(async (): Promise<ActionResult> => {
+    if (!session || !catRow) {
+      return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
+    }
+    const now = new Date();
+    const evening = new Date(now);
+    evening.setHours(19, 0, 0, 0);
+    if (evening.getTime() <= now.getTime()) evening.setDate(evening.getDate() + 1);
+
+    const nextWeek = new Date(now);
+    nextWeek.setDate(nextWeek.getDate() + 3);
+    nextWeek.setHours(9, 0, 0, 0);
+
+    const { error } = await supabase.from("reminders").insert([
+      {
+        cat_id: catRow.cat_id,
+        user_id: session.userId,
+        category: "MEAL",
+        title: "저녁 사료 정량 급여",
+        scheduled_at: evening.toISOString(),
+        repeat_rule: "DAILY",
+        is_enabled: true,
+        memo: "권장 칼로리에 맞춰 정량 급여",
+      },
+      {
+        cat_id: catRow.cat_id,
+        user_id: session.userId,
+        category: "WEIGH_IN",
+        title: "매주 체중 측정하기",
+        scheduled_at: nextWeek.toISOString(),
+        repeat_rule: "WEEKLY",
+        is_enabled: true,
+        memo: "아침 밥 먹기 전 공복 측정",
+      },
+    ]);
+
+    if (error) {
+      return { ok: false, error: "기본 알림을 추가하지 못했어요. 다시 시도해 주세요." };
+    }
+    await refreshCatAndLogs();
+    return { ok: true, message: "기본 급여·체중 반복 알림을 등록했어요." };
+  }, [session, catRow, refreshCatAndLogs]);
+
+  const completeReminder = useCallback(
+    async (reminder: CatReminder): Promise<ActionResult> => {
+      if (!session) {
+        return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
+      }
+
+      const nowIso = new Date().toISOString();
+      const updatePayload =
+        reminder.repeatRule === "NONE"
+          ? { is_enabled: false, last_completed_at: nowIso }
+          : {
+              scheduled_at: advanceReminderSchedule(reminder.scheduledAt, reminder.repeatRule),
+              last_completed_at: nowIso,
+            };
+
+      const { error } = await supabase
+        .from("reminders")
+        .update(updatePayload)
+        .eq("reminder_id", reminder.reminderId)
+        .eq("user_id", session.userId);
+
+      if (error) {
+        return { ok: false, error: "알림 완료 처리를 저장하지 못했어요. 다시 시도해 주세요." };
+      }
+      await refreshCatAndLogs();
+      return {
+        ok: true,
+        message:
+          reminder.repeatRule === "NONE"
+            ? "알림을 완료 처리했어요."
+            : "완료했어요! 다음 반복 일정으로 자동 예약했어요.",
+      };
+    },
+    [session, refreshCatAndLogs],
+  );
+
   return {
     authReady,
     session,
     isAuthenticated: session !== null,
     logs,
+    reminders,
     catSnapshot,
     login,
     signUp,
@@ -595,5 +728,7 @@ export function useMypageStore() {
     updateCatPhoto,
     saveLog,
     deleteLog,
+    seedDefaultReminders,
+    completeReminder,
   };
 }

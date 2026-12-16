@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Header } from "./components/layout/Header";
 import { HeroSection } from "./components/sections/HeroSection";
+import { HomeBodySection } from "./components/sections/HomeBodySection";
 import { Badge } from "./components/ui/Badge";
 import { useMypageStore } from "./features/mypage/useMypageStore";
 import { normalizePath } from "./features/nav/nav.data";
@@ -118,7 +119,19 @@ function App() {
 
       <main className={`app-main${isWide ? " app-main--wide" : ""}`}>
         {normalized === "/" ? (
-          <HeroSection onNavigate={navigate} cat={store.catSnapshot} />
+          <div className="home-stack">
+            <HeroSection onNavigate={navigate} cat={store.catSnapshot} />
+            <HomeBodySection
+              isAuthenticated={store.isAuthenticated}
+              cat={store.catSnapshot}
+              logs={store.logs}
+              reminders={store.reminders}
+              onNavigate={navigate}
+              onSaveLog={store.saveLog}
+              onSeedReminders={store.seedDefaultReminders}
+              onCompleteReminder={store.completeReminder}
+            />
+          </div>
         ) : normalized === "/login" ? (
           <LoginPage
             onLogin={store.login}
