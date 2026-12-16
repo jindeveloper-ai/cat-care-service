@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { FloatingTabBar } from "./components/layout/FloatingTabBar";
 import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
+import { CatBodyCompareSection } from "./components/sections/CatBodyCompareSection";
 import { HeroSection } from "./components/sections/HeroSection";
 import { HomeBodySection } from "./components/sections/HomeBodySection";
+import { WeightGuideHero } from "./components/sections/WeightGuideHero";
 import { Badge } from "./components/ui/Badge";
 import { useMypageStore } from "./features/mypage/useMypageStore";
 import { normalizePath } from "./features/nav/nav.data";
@@ -102,7 +104,11 @@ function App() {
     }
   }, [store.authReady, normalized, store.isAuthenticated, returnPath, navigate]);
 
-  const isWide = normalized === "/" || normalized === "/mypage";
+  const isWide =
+    normalized === "/" ||
+    normalized === "/mypage" ||
+    normalized === "/guide" ||
+    normalized === "/guide/weight";
   const route = ROUTE_META[normalized];
 
   return (
@@ -176,6 +182,11 @@ function App() {
             onSaveLog={store.saveLog}
             onDeleteLog={store.deleteLog}
           />
+        ) : normalized === "/guide" || normalized === "/guide/weight" ? (
+          <div className="home-stack">
+            <WeightGuideHero cat={store.catSnapshot} onNavigate={navigate} />
+            <CatBodyCompareSection cat={store.catSnapshot} onNavigate={navigate} />
+          </div>
         ) : (
           <section className="route-card" aria-live="polite">
             <Badge tone="green">{route?.eyebrow ?? "안내"}</Badge>
