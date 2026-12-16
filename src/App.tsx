@@ -5,6 +5,7 @@ import { Header } from "./components/layout/Header";
 import { CatBodyCompareSection } from "./components/sections/CatBodyCompareSection";
 import { HeroSection } from "./components/sections/HeroSection";
 import { HomeBodySection } from "./components/sections/HomeBodySection";
+import { WeightGuideBodySection } from "./components/sections/WeightGuideBodySection";
 import { WeightGuideHero } from "./components/sections/WeightGuideHero";
 import { Badge } from "./components/ui/Badge";
 import { useMypageStore } from "./features/mypage/useMypageStore";
@@ -186,6 +187,12 @@ function App() {
           <div className="home-stack">
             <WeightGuideHero cat={store.catSnapshot} onNavigate={navigate} />
             <CatBodyCompareSection cat={store.catSnapshot} onNavigate={navigate} />
+            <WeightGuideBodySection
+              isAuthenticated={store.isAuthenticated}
+              cat={store.catSnapshot}
+              onNavigate={navigate}
+              onUpdateCatProfile={store.updateCatProfile}
+            />
           </div>
         ) : (
           <section className="route-card" aria-live="polite">
