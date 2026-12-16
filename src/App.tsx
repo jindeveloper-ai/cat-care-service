@@ -5,6 +5,7 @@ import { Header } from "./components/layout/Header";
 import { CatBodyCompareSection } from "./components/sections/CatBodyCompareSection";
 import { HeroSection } from "./components/sections/HeroSection";
 import { HomeBodySection } from "./components/sections/HomeBodySection";
+import { KcalGuideHero } from "./components/sections/KcalGuideHero";
 import { WeightGuideBodySection } from "./components/sections/WeightGuideBodySection";
 import { WeightGuideHero } from "./components/sections/WeightGuideHero";
 import { Badge } from "./components/ui/Badge";
@@ -109,7 +110,8 @@ function App() {
     normalized === "/" ||
     normalized === "/mypage" ||
     normalized === "/guide" ||
-    normalized === "/guide/weight";
+    normalized === "/guide/weight" ||
+    normalized === "/guide/kcal";
   const route = ROUTE_META[normalized];
 
   return (
@@ -194,6 +196,8 @@ function App() {
               onUpdateCatProfile={store.updateCatProfile}
             />
           </div>
+        ) : normalized === "/guide/kcal" ? (
+          <KcalGuideHero cat={store.catSnapshot} onNavigate={navigate} />
         ) : (
           <section className="route-card" aria-live="polite">
             <Badge tone="green">{route?.eyebrow ?? "안내"}</Badge>

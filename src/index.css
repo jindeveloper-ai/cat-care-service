@@ -1203,6 +1203,11 @@ input {
   background: var(--color-white);
 }
 
+.hero-card__metric--accent {
+  border-color: #b7ebd9;
+  background: var(--color-care-green-weak);
+}
+
 .hero-card__label {
   font-size: 12px;
   font-weight: 600;
@@ -1217,6 +1222,10 @@ input {
 
 .hero-card__value--muted {
   color: var(--color-grey-700);
+}
+
+.hero-card__value--green {
+  color: var(--color-care-green-text);
 }
 
 .hero-card__progress {

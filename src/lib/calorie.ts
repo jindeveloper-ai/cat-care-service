@@ -4,6 +4,11 @@ export interface CalorieInput {
   neutered?: boolean;
 }
 
+export function calculateRer(weightKg: number | null | undefined): number | null {
+  if (weightKg == null || Number.isNaN(weightKg) || weightKg <= 0) return null;
+  return Math.round(70 * Math.pow(weightKg, 0.75));
+}
+
 /**
  * Calculates daily recommended kcal using RER = 70 * weight^0.75 (FR-CAT-001).
  * Uses 0.8 factor for weight loss, 1.2 for neutered maintenance, 1.4 otherwise.
