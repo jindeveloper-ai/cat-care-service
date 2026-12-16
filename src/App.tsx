@@ -50,6 +50,11 @@ const LogHeroSection = lazy(() =>
     default: module.LogHeroSection,
   })),
 );
+const LogBodySection = lazy(() =>
+  import("./components/sections/LogBodySection").then((module) => ({
+    default: module.LogBodySection,
+  })),
+);
 
 interface RouteMeta {
   eyebrow: string;
@@ -248,6 +253,13 @@ function App() {
           ) : normalized === "/log" ? (
             <div className="log-page">
               <LogHeroSection {...ROUTE_META["/log"]} />
+              <LogBodySection
+                currentPath={currentPath}
+                isAuthenticated={store.isAuthenticated}
+                cat={store.catSnapshot}
+                onNavigate={navigate}
+                onSaveLog={store.saveLog}
+              />
             </div>
           ) : (
             <section className="route-card" aria-live="polite">
