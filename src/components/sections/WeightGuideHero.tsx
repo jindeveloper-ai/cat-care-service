@@ -92,12 +92,11 @@ export function WeightGuideHero({ cat, onNavigate }: WeightGuideHeroProps) {
           <h1 id="weight-guide-hero-heading" className="hero__title">
             무리하지 않고 안전하게,
             <br />
-            우리 뚱냥이 적정 체중 찾아요
+            적정 체중 찾아요
           </h1>
 
           <p className="hero__desc">
-            고양이 체형 단계를 먼저 확인하고, 주간 2%·월간 5% 이내 안전한 감량 속도로 매일 부담
-            없이 체중과 식단을 관리해요.
+            고양이 체형 단계를 먼저 확인하고, 매일 부담 없이 체중과 식단을 관리해요.
           </p>
 
           <div className="hero__cta-row">
@@ -167,8 +166,7 @@ export function WeightGuideHero({ cat, onNavigate }: WeightGuideHeroProps) {
             </div>
 
             <p className="hero-card__footnote">
-              {guide.kcalFactorLabel} 기준 참고 가이드예요. 급격한 체중 감소(주간 2%·월간 5% 초과)
-              시 수의사 선생님과 상담해 주세요.
+              급격한 체중 감소(주간 2%·월간 5% 초과) 시 수의사 선생님과 상담해 주세요.
             </p>
           </article>
         </div>

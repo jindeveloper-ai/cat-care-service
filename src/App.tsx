@@ -1,17 +1,80 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { FloatingTabBar } from "./components/layout/FloatingTabBar";
 import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
-import { CatBodyCompareSection } from "./components/sections/CatBodyCompareSection";
-import { HeroSection } from "./components/sections/HeroSection";
-import { HomeBodySection } from "./components/sections/HomeBodySection";
-import { WeightGuideBodySection } from "./components/sections/WeightGuideBodySection";
-import { WeightGuideHero } from "./components/sections/WeightGuideHero";
 import { Badge } from "./components/ui/Badge";
 import { useMypageStore } from "./features/mypage/useMypageStore";
 import { normalizePath } from "./features/nav/nav.data";
-import { LoginPage } from "./pages/LoginPage";
-import { MyPage } from "./pages/MyPage";
+
+const HeroSection = lazy(() =>
+  import("./components/sections/HeroSection").then((module) => ({ default: module.HeroSection })),
+);
+const HomeBodySection = lazy(() =>
+  import("./components/sections/HomeBodySection").then((module) => ({
+    default: module.HomeBodySection,
+  })),
+);
+const LoginPage = lazy(() =>
+  import("./pages/LoginPage").then((module) => ({ default: module.LoginPage })),
+);
+const MyPage = lazy(() =>
+  import("./pages/MyPage").then((module) => ({ default: module.MyPage })),
+);
+const WeightGuideHero = lazy(() =>
+  import("./components/sections/WeightGuideHero").then((module) => ({
+    default: module.WeightGuideHero,
+  })),
+);
+const CatBodyCompareSection = lazy(() =>
+  import("./components/sections/CatBodyCompareSection").then((module) => ({
+    default: module.CatBodyCompareSection,
+  })),
+);
+const WeightGuideBodySection = lazy(() =>
+  import("./components/sections/WeightGuideBodySection").then((module) => ({
+    default: module.WeightGuideBodySection,
+  })),
+);
+const KcalGuideHero = lazy(() =>
+  import("./components/sections/KcalGuideHero").then((module) => ({
+    default: module.KcalGuideHero,
+  })),
+);
+const KcalGuideBodySection = lazy(() =>
+  import("./components/sections/KcalGuideBodySection").then((module) => ({
+    default: module.KcalGuideBodySection,
+  })),
+);
+const LogHeroSection = lazy(() =>
+  import("./components/sections/LogHeroSection").then((module) => ({
+    default: module.LogHeroSection,
+  })),
+);
+const LogBodySection = lazy(() =>
+  import("./components/sections/LogBodySection").then((module) => ({
+    default: module.LogBodySection,
+  })),
+);
+const RemindersHeroSection = lazy(() =>
+  import("./components/sections/RemindersHeroSection").then((module) => ({
+    default: module.RemindersHeroSection,
+  })),
+);
+const RemindersBodySection = lazy(() =>
+  import("./components/sections/RemindersBodySection").then((module) => ({
+    default: module.RemindersBodySection,
+  })),
+);
+const ReportHeroSection = lazy(() =>
+  import("./components/sections/ReportHeroSection").then((module) => ({
+    default: module.ReportHeroSection,
+  })),
+);
+const ReportBodySection = lazy(() =>
+  import("./components/sections/ReportBodySection").then((module) => ({
+    default: module.ReportBodySection,
+  })),
+);
 
 interface RouteMeta {
   eyebrow: string;
@@ -43,7 +106,7 @@ const ROUTE_META: Record<string, RouteMeta> = {
   "/reminders": {
     eyebrow: "UI-003 반복 알림",
     title: "급여·체중 알림 관리",
-    description: "매일 밥 시간과 매주 체중 측정 알림을 놓치지 않게 챙겨드려요.",
+    description: "급여·체중·투약 일정을 등록하고 반복 주기에 맞춰 관리해요.",
   },
   "/report": {
     eyebrow: "UI-004 리포트",
@@ -109,7 +172,10 @@ function App() {
     normalized === "/" ||
     normalized === "/mypage" ||
     normalized === "/guide" ||
-    normalized === "/guide/weight";
+    normalized === "/guide/weight" ||
+    normalized === "/guide/kcal" ||
+    normalized === "/reminders" ||
+    normalized === "/report";
   const route = ROUTE_META[normalized];
 
   return (
@@ -127,83 +193,132 @@ function App() {
       />
 
       <main className={`app-main${isWide ? " app-main--wide" : ""}`}>
-        {normalized === "/" ? (
-          <div className="home-stack">
-            <HeroSection onNavigate={navigate} cat={store.catSnapshot} />
-            <HomeBodySection
-              isAuthenticated={store.isAuthenticated}
+        <Suspense
+          fallback={
+            <div className="route-loading" role="status">
+              화면을 불러오고 있어요.
+            </div>
+          }
+        >
+          {normalized === "/" ? (
+            <div className="home-stack">
+              <HeroSection onNavigate={navigate} cat={store.catSnapshot} />
+              <HomeBodySection
+                isAuthenticated={store.isAuthenticated}
+                cat={store.catSnapshot}
+                logs={store.logs}
+                reminders={store.reminders}
+                onNavigate={navigate}
+                onSaveLog={store.saveLog}
+                onAddReminder={store.addReminder}
+                onSeedReminders={store.seedDefaultReminders}
+                onCompleteReminder={store.completeReminder}
+              />
+            </div>
+          ) : normalized === "/login" ? (
+            <LoginPage
+              onLogin={store.login}
+              onSignUp={store.signUp}
+              onVerifyOtp={store.verifySignupOtp}
+              onResendEmail={store.resendSignupEmail}
+              onSuccess={() => {
+                const dest = returnPath && returnPath !== "/login" ? returnPath : "/";
+                setLoginBanner(null);
+                setReturnPath("/");
+                navigate(dest);
+              }}
+              banner={loginBanner}
+              onClearBanner={() => setLoginBanner(null)}
+            />
+          ) : normalized === "/mypage" && store.session ? (
+            <MyPage
+              session={store.session}
               cat={store.catSnapshot}
               logs={store.logs}
-              reminders={store.reminders}
-              onNavigate={navigate}
-              onSaveLog={store.saveLog}
-              onAddReminder={store.addReminder}
-              onSeedReminders={store.seedDefaultReminders}
-              onCompleteReminder={store.completeReminder}
-            />
-          </div>
-        ) : normalized === "/login" ? (
-          <LoginPage
-            onLogin={store.login}
-            onSignUp={store.signUp}
-            onVerifyOtp={store.verifySignupOtp}
-            onResendEmail={store.resendSignupEmail}
-            onSuccess={() => {
-              const dest = returnPath && returnPath !== "/login" ? returnPath : "/";
-              setLoginBanner(null);
-              setReturnPath("/");
-              navigate(dest);
-            }}
-            banner={loginBanner}
-            onClearBanner={() => setLoginBanner(null)}
-          />
-        ) : normalized === "/mypage" && store.session ? (
-          <MyPage
-            session={store.session}
-            cat={store.catSnapshot}
-            logs={store.logs}
-            onLogout={async () => {
-              await store.logout();
-              setLoginBanner({ tone: "success", text: "안전하게 로그아웃했어요." });
-              navigate("/login");
-            }}
-            onUpdateAccount={store.updateAccount}
-            onDeleteAccount={async (password, confirmDelete) => {
-              const res = await store.deleteAccount(password, confirmDelete);
-              if (res.ok) {
-                setLoginBanner({
-                  tone: "danger",
-                  text: res.message ?? "계정과 모든 고양이 기록이 영구 삭제되었어요.",
-                });
+              onLogout={async () => {
+                await store.logout();
+                setLoginBanner({ tone: "success", text: "안전하게 로그아웃했어요." });
                 navigate("/login");
-              }
-              return res;
-            }}
-            onUpdateCatPhoto={store.updateCatPhoto}
-            onSaveLog={store.saveLog}
-            onDeleteLog={store.deleteLog}
-          />
-        ) : normalized === "/guide" || normalized === "/guide/weight" ? (
-          <div className="home-stack">
-            <WeightGuideHero cat={store.catSnapshot} onNavigate={navigate} />
-            <CatBodyCompareSection cat={store.catSnapshot} onNavigate={navigate} />
-            <WeightGuideBodySection
-              isAuthenticated={store.isAuthenticated}
-              cat={store.catSnapshot}
-              onNavigate={navigate}
-              onUpdateCatProfile={store.updateCatProfile}
+              }}
+              onUpdateAccount={store.updateAccount}
+              onDeleteAccount={async (password, confirmDelete) => {
+                const res = await store.deleteAccount(password, confirmDelete);
+                if (res.ok) {
+                  setLoginBanner({
+                    tone: "danger",
+                    text: res.message ?? "계정과 모든 고양이 기록이 영구 삭제되었어요.",
+                  });
+                  navigate("/login");
+                }
+                return res;
+              }}
+              onUpdateCatPhoto={store.updateCatPhoto}
+              onSaveLog={store.saveLog}
+              onDeleteLog={store.deleteLog}
             />
-          </div>
-        ) : (
-          <section className="route-card" aria-live="polite">
-            <Badge tone="green">{route?.eyebrow ?? "안내"}</Badge>
-            <h1>{route?.title ?? "페이지를 찾고 있어요"}</h1>
-            <p>
-              {route?.description ??
-                "상단 헤더의 메뉴나 검색(Ctrl/Cmd+K)에서 원하는 화면으로 이동해 보세요."}
-            </p>
-          </section>
-        )}
+          ) : normalized === "/guide" || normalized === "/guide/weight" ? (
+            <div className="home-stack">
+              <WeightGuideHero cat={store.catSnapshot} onNavigate={navigate} />
+              <CatBodyCompareSection cat={store.catSnapshot} onNavigate={navigate} />
+              <WeightGuideBodySection
+                isAuthenticated={store.isAuthenticated}
+                cat={store.catSnapshot}
+                onNavigate={navigate}
+                onUpdateCatProfile={store.updateCatProfile}
+              />
+            </div>
+          ) : normalized === "/guide/kcal" ? (
+            <div className="home-stack">
+              <KcalGuideHero cat={store.catSnapshot} onNavigate={navigate} />
+              <KcalGuideBodySection cat={store.catSnapshot} onNavigate={navigate} />
+            </div>
+          ) : normalized === "/log" ? (
+            <div className="page-stack">
+              <LogHeroSection {...ROUTE_META["/log"]} />
+              <LogBodySection
+                currentPath={currentPath}
+                isAuthenticated={store.isAuthenticated}
+                cat={store.catSnapshot}
+                onNavigate={navigate}
+                onSaveLog={store.saveLog}
+              />
+            </div>
+          ) : normalized === "/reminders" ? (
+            <div className="page-stack">
+              <RemindersHeroSection {...ROUTE_META["/reminders"]} />
+              <RemindersBodySection
+                isAuthenticated={store.isAuthenticated}
+                reminders={store.reminders}
+                onNavigate={navigate}
+                onAddReminder={store.addReminder}
+                onUpdateReminder={store.updateReminder}
+                onSetReminderEnabled={store.setReminderEnabled}
+                onDeleteReminder={store.deleteReminder}
+                onCompleteReminder={store.completeReminder}
+                onSeedReminders={store.seedDefaultReminders}
+              />
+            </div>
+          ) : normalized === "/report" ? (
+            <div className="page-stack">
+              <ReportHeroSection {...ROUTE_META["/report"]} />
+              <ReportBodySection
+                isAuthenticated={store.isAuthenticated}
+                cat={store.catSnapshot}
+                logs={store.logs}
+                onNavigate={navigate}
+              />
+            </div>
+          ) : (
+            <section className="route-card" aria-live="polite">
+              <Badge tone="green">{route?.eyebrow ?? "안내"}</Badge>
+              <h1>{route?.title ?? "페이지를 찾고 있어요"}</h1>
+              <p>
+                {route?.description ??
+                  "상단 헤더의 메뉴나 검색(Ctrl/Cmd+K)에서 원하는 화면으로 이동해 보세요."}
+              </p>
+            </section>
+          )}
+        </Suspense>
       </main>
 
       <Footer isAuthenticated={store.isAuthenticated} onNavigate={navigate} />

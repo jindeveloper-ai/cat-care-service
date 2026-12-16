@@ -6,15 +6,18 @@ import { Icon } from "../../components/ui/Icon";
 import { OverlayDialog } from "../../components/ui/OverlayDialog";
 import type {
   ActionResult,
+  CatReminder,
   CatReminderInput,
   ReminderCategory,
   RepeatRule,
 } from "../mypage/mypage.types";
 import { getTodayKst } from "../mypage/mypage.validation";
+import { getReminderDateTimeFields } from "./reminderSchedule";
 
 interface ReminderModalProps {
   open: boolean;
   onClose: () => void;
+  initialReminder?: CatReminder;
   onSave: (input: CatReminderInput) => Promise<ActionResult>;
 }
 
@@ -31,7 +34,12 @@ const REPEAT_RULES: ReadonlyArray<{ value: RepeatRule; label: string }> = [
   { value: "MONTHLY", label: "매월" },
 ];
 
-export function ReminderModal({ open, onClose, onSave }: ReminderModalProps) {
+export function ReminderModal({
+  open,
+  onClose,
+  initialReminder,
+  onSave,
+}: ReminderModalProps) {
   const today = getTodayKst();
   const [category, setCategory] = useState<ReminderCategory>("MEAL");
   const [title, setTitle] = useState("");
@@ -44,14 +52,21 @@ export function ReminderModal({ open, onClose, onSave }: ReminderModalProps) {
 
   useEffect(() => {
     if (!open) return;
-    setCategory("MEAL");
-    setTitle("");
-    setDate(today);
-    setTime("19:00");
-    setRepeatRule("DAILY");
-    setMemo("");
-    setError(null);
-  }, [open, today]);
+    const dateTime = initialReminder
+      ? getReminderDateTimeFields(initialReminder.scheduledAt)
+      : null;
+    setCategory(initialReminder?.category ?? "MEAL");
+    setTitle(initialReminder?.title ?? "");
+    setDate(dateTime?.date ?? (initialReminder ? "" : today));
+    setTime(dateTime?.time ?? (initialReminder ? "" : "19:00"));
+    setRepeatRule(initialReminder?.repeatRule ?? "DAILY");
+    setMemo(initialReminder?.memo ?? "");
+    setError(
+      initialReminder && !dateTime
+        ? "저장된 알림 날짜가 올바르지 않아요. 날짜와 시간을 다시 선택해 주세요."
+        : null,
+    );
+  }, [open, today, initialReminder]);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -75,7 +90,7 @@ export function ReminderModal({ open, onClose, onSave }: ReminderModalProps) {
       title: trimmedTitle,
       scheduledAt: scheduled.toISOString(),
       repeatRule,
-      isEnabled: true,
+      isEnabled: initialReminder?.isEnabled ?? true,
       memo: memo.trim() || null,
     });
     setSaving(false);
@@ -88,9 +103,14 @@ export function ReminderModal({ open, onClose, onSave }: ReminderModalProps) {
   };
 
   return (
-    <OverlayDialog open={open} onClose={onClose} label="알림 추가" variant="modal">
+    <OverlayDialog
+      open={open}
+      onClose={onClose}
+      label={initialReminder ? "알림 수정" : "알림 추가"}
+      variant="modal"
+    >
       <div className="modal-head">
-        <h2>새 알림 추가</h2>
+        <h2>{initialReminder ? "알림 수정" : "새 알림 추가"}</h2>
         <Button variant="icon" aria-label="창 닫기" onClick={onClose}>
           <Icon name="x" size={20} />
         </Button>
@@ -166,9 +186,9 @@ export function ReminderModal({ open, onClose, onSave }: ReminderModalProps) {
             ))}
           </div>
           <p className="field__hint">
-            {repeatRule === "DAILY"
-              ? "완료하면 오늘 목록에서 사라지고, 내일 같은 시간에 자동으로 다시 떠요."
-              : "완료하면 다가오는 알림 목록에서 바로 사라져요."}
+            {repeatRule === "NONE"
+              ? "완료하면 이 알림은 꺼져요."
+              : `완료하면 ${REPEAT_RULES.find((item) => item.value === repeatRule)?.label} 다음 주기에 다시 표시돼요.`}
           </p>
         </div>
 
@@ -189,7 +209,7 @@ export function ReminderModal({ open, onClose, onSave }: ReminderModalProps) {
             취소
           </Button>
           <Button type="submit" variant="primary" size="m" loading={saving}>
-            알림 저장
+            {initialReminder ? "변경 저장" : "알림 저장"}
           </Button>
         </div>
       </form>
