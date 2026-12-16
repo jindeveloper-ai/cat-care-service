@@ -163,7 +163,8 @@ function App() {
     normalized === "/mypage" ||
     normalized === "/guide" ||
     normalized === "/guide/weight" ||
-    normalized === "/guide/kcal";
+    normalized === "/guide/kcal" ||
+    normalized === "/reminders";
   const route = ROUTE_META[normalized];
 
   return (
