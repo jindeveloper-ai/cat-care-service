@@ -22,7 +22,9 @@ export type IconName =
   | "restaurant"
   | "scale"
   | "medication"
-  | "barChart";
+  | "barChart"
+  | "home"
+  | "editNote";
 
 interface IconProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   name: IconName;
@@ -53,6 +55,8 @@ const GLYPHS: Record<IconName, string> = {
   scale: "monitor_weight",
   medication: "medication",
   barChart: "monitoring",
+  home: "home",
+  editNote: "edit_note",
 };
 
 export function Icon({

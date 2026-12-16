@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { FloatingTabBar } from "./components/layout/FloatingTabBar";
+import { Footer } from "./components/layout/Footer";
 import { Header } from "./components/layout/Header";
 import { HeroSection } from "./components/sections/HeroSection";
 import { HomeBodySection } from "./components/sections/HomeBodySection";
@@ -185,6 +187,9 @@ function App() {
           </section>
         )}
       </main>
+
+      <Footer isAuthenticated={store.isAuthenticated} onNavigate={navigate} />
+      <FloatingTabBar currentPath={currentPath} onNavigate={navigate} />
     </div>
   );
 }
