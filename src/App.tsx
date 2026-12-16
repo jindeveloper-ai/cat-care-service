@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Header } from "./components/layout/Header";
 import { HeroSection } from "./components/sections/HeroSection";
 import { Badge } from "./components/ui/Badge";
-import { Button } from "./components/ui/Button";
-import { Icon } from "./components/ui/Icon";
+import { useMypageStore } from "./features/mypage/useMypageStore";
 import { normalizePath } from "./features/nav/nav.data";
+import { LoginPage } from "./pages/LoginPage";
+import { MyPage } from "./pages/MyPage";
 
 interface RouteMeta {
   eyebrow: string;
@@ -51,15 +52,29 @@ function getCurrentUrl(): string {
 
 function App() {
   const [currentPath, setCurrentPath] = useState(getCurrentUrl);
-  const [authNotice, setAuthNotice] = useState(false);
+  const [returnPath, setReturnPath] = useState<string>("/");
+  const [loginBanner, setLoginBanner] = useState<{
+    tone: "warning" | "danger" | "success";
+    text: string;
+  } | null>(null);
+
+  const store = useMypageStore();
 
   const navigate = useCallback((nextPath: string) => {
-    setAuthNotice(false);
     if (nextPath !== getCurrentUrl()) {
       window.history.pushState(null, "", nextPath);
     }
     setCurrentPath(nextPath);
   }, []);
+
+  const redirectToLogin = useCallback(
+    (targetPath: string, message = "로그인이 필요해요. 다시 로그인해 주세요.") => {
+      setReturnPath(targetPath);
+      setLoginBanner({ tone: "warning", text: message });
+      navigate("/login");
+    },
+    [navigate],
+  );
 
   useEffect(() => {
     const onPopState = () => setCurrentPath(getCurrentUrl());
@@ -68,32 +83,83 @@ function App() {
   }, []);
 
   const normalized = normalizePath(currentPath);
-  const isHome = normalized === "/";
+
+  useEffect(() => {
+    if (store.authReady && normalized === "/mypage" && !store.isAuthenticated) {
+      redirectToLogin("/mypage");
+    }
+  }, [store.authReady, normalized, store.isAuthenticated, redirectToLogin]);
+
+  useEffect(() => {
+    if (store.authReady && normalized === "/login" && store.isAuthenticated) {
+      const dest = returnPath && returnPath !== "/login" ? returnPath : "/mypage";
+      setLoginBanner(null);
+      setReturnPath("/");
+      navigate(dest);
+    }
+  }, [store.authReady, normalized, store.isAuthenticated, returnPath, navigate]);
+
+  const isWide = normalized === "/" || normalized === "/mypage";
   const route = ROUTE_META[normalized];
 
   return (
     <div className="app-shell">
       <Header
         currentPath={currentPath}
-        onNavigate={navigate}
-        onRequireAuth={() => setAuthNotice(true)}
+        onNavigate={(path) => {
+          if (path !== "/login") setLoginBanner(null);
+          navigate(path);
+        }}
+        isAuthenticated={store.isAuthenticated}
+        userNickname={store.session?.nickname}
+        profileImageUrl={store.catSnapshot.profileImageUrl}
+        onRequireAuth={(target) => redirectToLogin(target)}
       />
 
-      <main className={`app-main${isHome ? " app-main--wide" : ""}`}>
-        {authNotice && (
-          <div className="notice notice--warning" role="alert" style={{ marginBottom: 16 }}>
-            <span className="notice__body">
-              <Icon name="lock" size={16} />
-              로그인이 필요한 메뉴예요. 로그인 후 이용해 주세요.
-            </span>
-            <Button variant="secondary" size="s" onClick={() => setAuthNotice(false)}>
-              확인
-            </Button>
-          </div>
-        )}
-
-        {isHome ? (
-          <HeroSection onNavigate={navigate} />
+      <main className={`app-main${isWide ? " app-main--wide" : ""}`}>
+        {normalized === "/" ? (
+          <HeroSection onNavigate={navigate} cat={store.catSnapshot} />
+        ) : normalized === "/login" ? (
+          <LoginPage
+            onLogin={store.login}
+            onSignUp={store.signUp}
+            onVerifyOtp={store.verifySignupOtp}
+            onResendEmail={store.resendSignupEmail}
+            onSuccess={() => {
+              const dest = returnPath && returnPath !== "/login" ? returnPath : "/";
+              setLoginBanner(null);
+              setReturnPath("/");
+              navigate(dest);
+            }}
+            banner={loginBanner}
+            onClearBanner={() => setLoginBanner(null)}
+          />
+        ) : normalized === "/mypage" && store.session ? (
+          <MyPage
+            session={store.session}
+            cat={store.catSnapshot}
+            logs={store.logs}
+            onLogout={async () => {
+              await store.logout();
+              setLoginBanner({ tone: "success", text: "안전하게 로그아웃했어요." });
+              navigate("/login");
+            }}
+            onUpdateAccount={store.updateAccount}
+            onDeleteAccount={async (password, confirmDelete) => {
+              const res = await store.deleteAccount(password, confirmDelete);
+              if (res.ok) {
+                setLoginBanner({
+                  tone: "danger",
+                  text: res.message ?? "계정과 모든 고양이 기록이 영구 삭제되었어요.",
+                });
+                navigate("/login");
+              }
+              return res;
+            }}
+            onUpdateCatPhoto={store.updateCatPhoto}
+            onSaveLog={store.saveLog}
+            onDeleteLog={store.deleteLog}
+          />
         ) : (
           <section className="route-card" aria-live="polite">
             <Badge tone="green">{route?.eyebrow ?? "안내"}</Badge>

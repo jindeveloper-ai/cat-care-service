@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "../ui/Button";
+import { CatAvatar } from "../ui/CatAvatar";
 import { Icon } from "../ui/Icon";
-import { DEFAULT_NAV_DATA, findActiveMenuId } from "../../features/nav/nav.data";
+import { DEFAULT_NAV_DATA, findActiveMenuId, normalizePath } from "../../features/nav/nav.data";
 import type { MenuItem, NavData, SearchItem } from "../../features/nav/nav.types";
 import { MenuPanel } from "./MenuPanel";
 import { SearchModal } from "./SearchModal";
@@ -11,6 +12,8 @@ interface HeaderProps {
   onNavigate: (path: string) => void;
   navData?: NavData;
   isAuthenticated?: boolean;
+  userNickname?: string;
+  profileImageUrl?: string | null;
   menuError?: boolean;
   onRetryMenus?: () => void;
   onRequireAuth?: (path: string) => void;
@@ -20,7 +23,9 @@ export function Header({
   currentPath,
   onNavigate,
   navData = DEFAULT_NAV_DATA,
-  isAuthenticated = true,
+  isAuthenticated = false,
+  userNickname,
+  profileImageUrl,
   menuError = false,
   onRetryMenus,
   onRequireAuth,
@@ -170,6 +175,43 @@ export function Header({
               <span className="site-header__cta-short">{navData.primaryCta.shortLabel}</span>
               <span className="site-header__cta-full">{navData.primaryCta.label}</span>
             </Button>
+
+            {isAuthenticated ? (
+              <button
+                type="button"
+                className={`site-header__avatar-btn${
+                  normalizePath(currentPath) === "/mypage"
+                    ? " site-header__avatar-btn--active"
+                    : ""
+                }`}
+                aria-label={`${userNickname ?? "회원"} 마이페이지로 이동`}
+                aria-current={normalizePath(currentPath) === "/mypage" ? "page" : undefined}
+                title={userNickname ?? "마이페이지"}
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("/mypage");
+                }}
+              >
+                <CatAvatar
+                  src={profileImageUrl}
+                  alt={`${userNickname ?? "고양이"} 프로필 사진`}
+                  size="sm"
+                />
+              </button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="s"
+                className="site-header__login-btn"
+                aria-current={normalizePath(currentPath) === "/login" ? "page" : undefined}
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onNavigate("/login");
+                }}
+              >
+                로그인
+              </Button>
+            )}
 
             <Button
               variant="icon"
