@@ -351,12 +351,14 @@ input {
   align-items: center;
   gap: 5px;
   align-self: flex-start;
+  flex-shrink: 0;
   min-height: 26px;
   padding: 2px 10px;
   border-radius: var(--radius-full);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
+  white-space: nowrap;
 }
 
 .badge--brand {
@@ -1131,6 +1133,7 @@ input {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.24;
+  word-break: keep-all;
   color: var(--color-grey-900);
 }
 
@@ -1265,6 +1268,206 @@ input {
   color: var(--color-grey-600);
   font-size: 12px;
   line-height: 1.45;
+}
+
+.guide-hero__box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-m);
+  background: var(--color-white);
+}
+
+.guide-hero__summary {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-grey-900);
+}
+
+.guide-hero__cue {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-grey-700);
+}
+
+.guide-hero__media {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.guide-hero__img-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-2xl);
+  background: #fffdf7;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: border-color var(--dur-fast) var(--ease-base);
+}
+
+.guide-hero__img-btn:hover {
+  border-color: var(--color-brand-primary);
+}
+
+.guide-hero__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guide-hero__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-grey-600);
+  font-size: 12px;
+}
+
+/* ---------- Cat Photo Body Compare Section ---------- */
+.compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.compare-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-grey-50);
+}
+
+.compare-pane__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.compare-pane__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.compare-upload-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 280px;
+  padding: 24px 16px;
+  border: 1.5px dashed var(--color-grey-300);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  color: var(--color-grey-700);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-base),
+    background-color var(--dur-fast) var(--ease-base);
+}
+
+.compare-upload-box:hover {
+  border-color: var(--color-brand-primary);
+  background: var(--color-brand-weak);
+}
+
+.compare-upload-box__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-weak);
+  color: var(--color-brand-primary);
+}
+
+.compare-upload-box strong {
+  font-size: 15px;
+  color: var(--color-grey-900);
+}
+
+.compare-upload-box span {
+  font-size: 13px;
+  color: var(--color-grey-600);
+  max-width: 240px;
+}
+
+.compare-photo-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-grey-100);
+  overflow: hidden;
+}
+
+.compare-photo-frame__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-base) var(--ease-base);
+}
+
+.compare-guide-frame {
+  position: relative;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-xl);
+  background: #fffdf7;
+  overflow: hidden;
+}
+
+.compare-guide-frame__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.compare-guide-frame__highlight {
+  position: absolute;
+  top: 23%;
+  bottom: 12%;
+  width: 19%;
+  border: 2.5px solid var(--color-brand-primary);
+  border-radius: 12px;
+  background: rgb(232 106 23 / 8%);
+  pointer-events: none;
+  transition: left var(--dur-base) var(--ease-out);
+}
+
+.compare-points {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--color-grey-700);
+  font-size: 13px;
+}
+
+.compare-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
 }
 
 /* ---------- Home Body (UI-001 Quick Log / Reminders / Report) ---------- */
@@ -1989,6 +2192,11 @@ input {
   .report-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     align-items: center;
+    gap: 20px;
+  }
+
+  .compare-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
   }
 
