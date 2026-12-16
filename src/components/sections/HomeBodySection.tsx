@@ -10,10 +10,12 @@ import type {
   CatHealthLog,
   CatHealthLogInput,
   CatReminder,
+  CatReminderInput,
   MealPortion,
   ReminderCategory,
   RepeatRule,
 } from "../../features/mypage/mypage.types";
+import { ReminderModal } from "../../features/reminders/ReminderModal";
 import { MEAL_PORTION_LABELS, getTodayKst } from "../../features/mypage/mypage.validation";
 import { buildReportSummary, type ReportPeriod, type WeightPoint } from "../../lib/report";
 
@@ -24,6 +26,7 @@ interface HomeBodySectionProps {
   reminders: CatReminder[];
   onNavigate: (path: string) => void;
   onSaveLog: (input: CatHealthLogInput) => Promise<ActionResult>;
+  onAddReminder: (input: CatReminderInput) => Promise<ActionResult>;
   onSeedReminders: () => Promise<ActionResult>;
   onCompleteReminder: (reminder: CatReminder) => Promise<ActionResult>;
 }
@@ -89,6 +92,19 @@ function offsetDate(deltaDays: number): string {
   const base = new Date(`${getTodayKst()}T00:00:00Z`);
   base.setUTCDate(base.getUTCDate() + deltaDays);
   return base.toISOString().slice(0, 10);
+}
+
+function isCompletedTodayKst(iso?: string | null): boolean {
+  if (!iso) return false;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return false;
+  const completedDate = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+  return completedDate === getTodayKst();
 }
 
 function formatReminderTime(iso: string): string {
@@ -191,6 +207,7 @@ export function HomeBodySection({
   reminders,
   onNavigate,
   onSaveLog,
+  onAddReminder,
   onSeedReminders,
   onCompleteReminder,
 }: HomeBodySectionProps) {
@@ -208,6 +225,7 @@ export function HomeBodySection({
   } | null>(null);
 
   // 2. Reminders state
+  const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
   const [busyReminderId, setBusyReminderId] = useState<string | null>(null);
   const [seedingReminders, setSeedingReminders] = useState(false);
   const [reminderNotice, setReminderNotice] = useState<string | null>(null);
@@ -218,8 +236,22 @@ export function HomeBodySection({
   const effectiveLogs = isAuthenticated ? logs : PREVIEW_LOGS;
   const activeReminders = useMemo(() => {
     const source = isAuthenticated ? reminders : PREVIEW_REMINDERS;
-    return source.filter((item) => item.isEnabled).slice(0, 3);
+    return source
+      .filter((item) => item.isEnabled && !isCompletedTodayKst(item.lastCompletedAt))
+      .slice(0, 5);
   }, [isAuthenticated, reminders]);
+
+  const hasDailyScheduledForTomorrow = useMemo(
+    () =>
+      isAuthenticated &&
+      reminders.some(
+        (item) =>
+          item.isEnabled &&
+          item.repeatRule === "DAILY" &&
+          isCompletedTodayKst(item.lastCompletedAt),
+      ),
+    [isAuthenticated, reminders],
+  );
 
   const report = useMemo(
     () => buildReportSummary(effectiveLogs, reportPeriod),
@@ -457,10 +489,21 @@ export function HomeBodySection({
         <div className="section-head">
           <div>
             <h2 id="reminders-heading">다가오는 알림</h2>
-            <p className="section-head__sub">매일 급여와 주간 체중 측정을 놓치지 않게 챙겨요.</p>
+            <p className="section-head__sub">완료하면 목록에서 사라지고, 매일 알림은 내일 자동 추가돼요.</p>
           </div>
-          <Button variant="ghost" size="s" onClick={() => onNavigate("/reminders")}>
-            전체보기
+          <Button
+            variant="secondary"
+            size="s"
+            onClick={() => {
+              if (!isAuthenticated) {
+                onNavigate("/login");
+                return;
+              }
+              setIsReminderModalOpen(true);
+            }}
+          >
+            <Icon name="add" size={16} />
+            알림 추가
           </Button>
         </div>
 
@@ -475,21 +518,44 @@ export function HomeBodySection({
 
         {activeReminders.length === 0 ? (
           <div className="empty-card">
-            <p>등록된 반복 알림이 없어요. 기본 급여·체중 알림을 바로 켜볼까요?</p>
-            <Button
-              variant="secondary"
-              size="m"
-              loading={seedingReminders}
-              onClick={async () => {
-                setSeedingReminders(true);
-                const res = await onSeedReminders();
-                setSeedingReminders(false);
-                setReminderNotice(res.ok ? (res.message ?? "등록했어요.") : (res.error ?? "실패했어요."));
-              }}
-            >
-              <Icon name="notifications" size={16} />
-              기본 루틴 알림 추가하기
-            </Button>
+            <p>
+              {hasDailyScheduledForTomorrow
+                ? "오늘 알림을 모두 완료했어요! 매일 알림은 내일 자동으로 다시 떠요."
+                : "다가오는 알림이 없어요. 새 알림을 추가하거나 기본 루틴을 켜볼까요?"}
+            </p>
+            <div className="chip-group">
+              <Button
+                variant="primary"
+                size="s"
+                onClick={() => {
+                  if (!isAuthenticated) {
+                    onNavigate("/login");
+                    return;
+                  }
+                  setIsReminderModalOpen(true);
+                }}
+              >
+                <Icon name="add" size={16} />
+                새 알림 추가
+              </Button>
+              {!hasDailyScheduledForTomorrow && (
+                <Button
+                  variant="secondary"
+                  size="s"
+                  loading={seedingReminders}
+                  onClick={async () => {
+                    setSeedingReminders(true);
+                    const res = await onSeedReminders();
+                    setSeedingReminders(false);
+                    setReminderNotice(
+                      res.ok ? (res.message ?? "등록했어요.") : (res.error ?? "실패했어요."),
+                    );
+                  }}
+                >
+                  기본 루틴 추가
+                </Button>
+              )}
+            </div>
           </div>
         ) : (
           <ul className="list-rows">
@@ -617,6 +683,16 @@ export function HomeBodySection({
           </div>
         </div>
       </section>
+
+      <ReminderModal
+        open={isReminderModalOpen}
+        onClose={() => setIsReminderModalOpen(false)}
+        onSave={async (input) => {
+          const res = await onAddReminder(input);
+          if (res.ok && res.message) setReminderNotice(res.message);
+          return res;
+        }}
+      />
     </div>
   );
 }

@@ -128,6 +128,7 @@ function App() {
               reminders={store.reminders}
               onNavigate={navigate}
               onSaveLog={store.saveLog}
+              onAddReminder={store.addReminder}
               onSeedReminders={store.seedDefaultReminders}
               onCompleteReminder={store.completeReminder}
             />

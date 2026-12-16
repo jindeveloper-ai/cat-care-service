@@ -9,13 +9,14 @@ import type {
   CatHealthLog,
   CatHealthLogInput,
   CatReminder,
+  CatReminderInput,
   HealthLogType,
   MealPortion,
   ReminderCategory,
   RepeatRule,
   StoolStatus,
 } from "./mypage.types";
-import { validateEmail, validateNickname, validatePassword } from "./mypage.validation";
+import { getTodayKst, validateEmail, validateNickname, validatePassword } from "./mypage.validation";
 
 const CAT_BUCKET = "cat-photos";
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -108,13 +109,19 @@ function mapReminderRow(row: DbReminderRow): CatReminder {
   };
 }
 
-function advanceReminderSchedule(iso: string, rule: RepeatRule): string {
-  const next = new Date(iso);
-  if (Number.isNaN(next.getTime())) return new Date().toISOString();
-  if (rule === "DAILY") next.setUTCDate(next.getUTCDate() + 1);
-  else if (rule === "WEEKLY") next.setUTCDate(next.getUTCDate() + 7);
-  else if (rule === "MONTHLY") next.setUTCMonth(next.getUTCMonth() + 1);
-  return next.toISOString();
+function scheduleTomorrowSameKstTime(iso: string): string {
+  const source = new Date(iso);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Seoul",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(Number.isNaN(source.getTime()) ? new Date() : source);
+
+  const tomorrow = new Date(`${getTodayKst()}T00:00:00Z`);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  const tomorrowDate = tomorrow.toISOString().slice(0, 10);
+  return new Date(`${tomorrowDate}T${parts}:00+09:00`).toISOString();
 }
 
 function resizeImageToBlob(file: File): Promise<Blob> {
@@ -675,6 +682,31 @@ export function useMypageStore() {
     return { ok: true, message: "기본 급여·체중 반복 알림을 등록했어요." };
   }, [session, catRow, refreshCatAndLogs]);
 
+  const addReminder = useCallback(
+    async (input: CatReminderInput): Promise<ActionResult> => {
+      if (!session || !catRow) {
+        return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
+      }
+      const { error } = await supabase.from("reminders").insert({
+        cat_id: catRow.cat_id,
+        user_id: session.userId,
+        category: input.category,
+        title: input.title.trim(),
+        scheduled_at: input.scheduledAt,
+        repeat_rule: input.repeatRule,
+        is_enabled: input.isEnabled,
+        memo: input.memo?.trim() || null,
+      });
+
+      if (error) {
+        return { ok: false, error: "알림을 추가하지 못했어요. 다시 시도해 주세요." };
+      }
+      await refreshCatAndLogs();
+      return { ok: true, message: "새 알림을 추가했어요." };
+    },
+    [session, catRow, refreshCatAndLogs],
+  );
+
   const completeReminder = useCallback(
     async (reminder: CatReminder): Promise<ActionResult> => {
       if (!session) {
@@ -682,13 +714,17 @@ export function useMypageStore() {
       }
 
       const nowIso = new Date().toISOString();
-      const updatePayload =
-        reminder.repeatRule === "NONE"
-          ? { is_enabled: false, last_completed_at: nowIso }
-          : {
-              scheduled_at: advanceReminderSchedule(reminder.scheduledAt, reminder.repeatRule),
-              last_completed_at: nowIso,
-            };
+      const isDaily = reminder.repeatRule === "DAILY";
+      const updatePayload = isDaily
+        ? {
+            scheduled_at: scheduleTomorrowSameKstTime(reminder.scheduledAt),
+            last_completed_at: nowIso,
+            is_enabled: true,
+          }
+        : {
+            is_enabled: false,
+            last_completed_at: nowIso,
+          };
 
       const { error } = await supabase
         .from("reminders")
@@ -702,10 +738,9 @@ export function useMypageStore() {
       await refreshCatAndLogs();
       return {
         ok: true,
-        message:
-          reminder.repeatRule === "NONE"
-            ? "알림을 완료 처리했어요."
-            : "완료했어요! 다음 반복 일정으로 자동 예약했어요.",
+        message: isDaily
+          ? "완료했어요! 매일 알림은 내일 자동으로 다시 추가돼요."
+          : "알림을 완료했어요.",
       };
     },
     [session, refreshCatAndLogs],
@@ -728,6 +763,7 @@ export function useMypageStore() {
     updateCatPhoto,
     saveLog,
     deleteLog,
+    addReminder,
     seedDefaultReminders,
     completeReminder,
   };
