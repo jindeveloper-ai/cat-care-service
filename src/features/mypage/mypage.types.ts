@@ -1,3 +1,4 @@
+export type BodyCondition = "UNDERWEIGHT" | "IDEAL" | "OVERWEIGHT" | "OBESE";
 export type HealthLogType = "WEIGHT" | "MEAL" | "TREAT" | "HEALTH";
 export type LogFilterType = "ALL" | HealthLogType;
 export type MealPortion = "LOW" | "NORMAL" | "HIGH";
@@ -51,6 +52,14 @@ export interface CatReminder {
 }
 
 export type CatReminderInput = Omit<CatReminder, "reminderId" | "lastCompletedAt">;
+
+export interface CatProfileInput {
+  name: string;
+  targetWeightKg?: number | null;
+  bodyCondition?: BodyCondition | null;
+  neutered: boolean;
+  birthYearMonth?: string | null;
+}
 
 export interface ActionResult {
   ok: boolean;
