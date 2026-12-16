@@ -65,6 +65,11 @@ const RemindersBodySection = lazy(() =>
     default: module.RemindersBodySection,
   })),
 );
+const ReportHeroSection = lazy(() =>
+  import("./components/sections/ReportHeroSection").then((module) => ({
+    default: module.ReportHeroSection,
+  })),
+);
 
 interface RouteMeta {
   eyebrow: string;
@@ -286,6 +291,10 @@ function App() {
                 onCompleteReminder={store.completeReminder}
                 onSeedReminders={store.seedDefaultReminders}
               />
+            </div>
+          ) : normalized === "/report" ? (
+            <div className="page-stack">
+              <ReportHeroSection {...ROUTE_META["/report"]} />
             </div>
           ) : (
             <section className="route-card" aria-live="polite">
