@@ -55,6 +55,11 @@ const LogBodySection = lazy(() =>
     default: module.LogBodySection,
   })),
 );
+const RemindersHeroSection = lazy(() =>
+  import("./components/sections/RemindersHeroSection").then((module) => ({
+    default: module.RemindersHeroSection,
+  })),
+);
 
 interface RouteMeta {
   eyebrow: string;
@@ -251,7 +256,7 @@ function App() {
               <KcalGuideBodySection cat={store.catSnapshot} onNavigate={navigate} />
             </div>
           ) : normalized === "/log" ? (
-            <div className="log-page">
+            <div className="page-stack">
               <LogHeroSection {...ROUTE_META["/log"]} />
               <LogBodySection
                 currentPath={currentPath}
@@ -260,6 +265,10 @@ function App() {
                 onNavigate={navigate}
                 onSaveLog={store.saveLog}
               />
+            </div>
+          ) : normalized === "/reminders" ? (
+            <div className="page-stack">
+              <RemindersHeroSection {...ROUTE_META["/reminders"]} />
             </div>
           ) : (
             <section className="route-card" aria-live="polite">
