@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Header } from "./components/layout/Header";
+import { HeroSection } from "./components/sections/HeroSection";
+import { Badge } from "./components/ui/Badge";
 import { Button } from "./components/ui/Button";
 import { Icon } from "./components/ui/Icon";
 import { normalizePath } from "./features/nav/nav.data";
@@ -11,11 +13,6 @@ interface RouteMeta {
 }
 
 const ROUTE_META: Record<string, RouteMeta> = {
-  "/": {
-    eyebrow: "UI-001 홈",
-    title: "오늘의 뚱냥이",
-    description: "상단 헤더에서 검색(Ctrl/Cmd+K), 메뉴, 오늘 체중 기록하기로 바로 이동해 보세요.",
-  },
   "/log": {
     eyebrow: "UI-002 빠른 기록",
     title: "체중·식단 3초 기록",
@@ -70,7 +67,9 @@ function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  const route = ROUTE_META[normalizePath(currentPath)] ?? ROUTE_META["/"];
+  const normalized = normalizePath(currentPath);
+  const isHome = normalized === "/";
+  const route = ROUTE_META[normalized];
 
   return (
     <div className="app-shell">
@@ -80,7 +79,7 @@ function App() {
         onRequireAuth={() => setAuthNotice(true)}
       />
 
-      <main className="app-main">
+      <main className={`app-main${isHome ? " app-main--wide" : ""}`}>
         {authNotice && (
           <div className="notice notice--warning" role="alert" style={{ marginBottom: 16 }}>
             <span className="notice__body">
@@ -93,11 +92,18 @@ function App() {
           </div>
         )}
 
-        <section className="route-card" aria-live="polite">
-          <span className="route-card__eyebrow">{route.eyebrow}</span>
-          <h1>{route.title}</h1>
-          <p>{route.description}</p>
-        </section>
+        {isHome ? (
+          <HeroSection onNavigate={navigate} />
+        ) : (
+          <section className="route-card" aria-live="polite">
+            <Badge tone="green">{route?.eyebrow ?? "안내"}</Badge>
+            <h1>{route?.title ?? "페이지를 찾고 있어요"}</h1>
+            <p>
+              {route?.description ??
+                "상단 헤더의 메뉴나 검색(Ctrl/Cmd+K)에서 원하는 화면으로 이동해 보세요."}
+            </p>
+          </section>
+        )}
       </main>
     </div>
   );

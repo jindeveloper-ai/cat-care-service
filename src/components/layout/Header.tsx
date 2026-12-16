@@ -132,7 +132,13 @@ export function Header({
                     }}
                   >
                     <span>{menu.label}</span>
-                    {hasChildren && <Icon name="chevronDown" size={16} />}
+                    {hasChildren && (
+                      <Icon
+                        name="chevronDown"
+                        size={16}
+                        className={`menu-tree__chevron${isMenuOpen && expandedGroupId === menu.id ? " menu-tree__chevron--open" : ""}`}
+                      />
+                    )}
                   </button>
                 );
               })}
