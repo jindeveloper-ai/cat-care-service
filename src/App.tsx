@@ -45,6 +45,11 @@ const KcalGuideBodySection = lazy(() =>
     default: module.KcalGuideBodySection,
   })),
 );
+const LogHeroSection = lazy(() =>
+  import("./components/sections/LogHeroSection").then((module) => ({
+    default: module.LogHeroSection,
+  })),
+);
 
 interface RouteMeta {
   eyebrow: string;
@@ -239,6 +244,10 @@ function App() {
             <div className="home-stack">
               <KcalGuideHero cat={store.catSnapshot} onNavigate={navigate} />
               <KcalGuideBodySection cat={store.catSnapshot} onNavigate={navigate} />
+            </div>
+          ) : normalized === "/log" ? (
+            <div className="log-page">
+              <LogHeroSection {...ROUTE_META["/log"]} />
             </div>
           ) : (
             <section className="route-card" aria-live="polite">

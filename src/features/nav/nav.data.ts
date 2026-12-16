@@ -22,6 +22,7 @@ export const DEFAULT_NAV_DATA: NavData = {
       children: [
         { id: "menu_guide_weight", label: "체중 관리 기본", path: "/guide/weight" },
         { id: "menu_guide_kcal", label: "권장 칼로리 계산", path: "/guide/kcal" },
+        { id: "menu_guide_log", label: "빠른 기록", path: "/log?type=weight" },
       ],
     },
     { id: "menu_reminders", label: "알림", path: "/reminders" },
