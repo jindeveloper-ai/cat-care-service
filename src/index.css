@@ -1470,6 +1470,26 @@ input {
   padding-top: 4px;
 }
 
+.guide-neutered-box {
+  align-items: center;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-m);
+  background: var(--color-grey-100);
+}
+
+.list-row--top {
+  align-items: flex-start;
+}
+
+.principle-desc {
+  margin: 4px 0 0;
+  color: var(--color-grey-700);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* ---------- Home Body (UI-001 Quick Log / Reminders / Report) ---------- */
 .home-stack {
   display: flex;

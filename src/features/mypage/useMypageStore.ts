@@ -6,8 +6,10 @@ import type {
   ActionResult,
   ActivityMood,
   AuthSession,
+  BodyCondition,
   CatHealthLog,
   CatHealthLogInput,
+  CatProfileInput,
   CatReminder,
   CatReminderInput,
   HealthLogType,
@@ -27,8 +29,9 @@ interface DbCatRow {
   initial_weight_kg: number | null;
   current_weight_kg: number | null;
   target_weight_kg: number | null;
-  body_condition: string | null;
+  body_condition: BodyCondition | null;
   neutered: boolean;
+  birth_year_month: string | null;
   profile_image_url: string | null;
 }
 
@@ -62,6 +65,8 @@ interface DbReminderRow {
 const DEFAULT_HERO_CAT: HeroCatSnapshot = {
   name: "모찌",
   bodyLabel: "체중 관리 중",
+  bodyCondition: "OVERWEIGHT",
+  birthYearMonth: null,
   initialWeightKg: 6.4,
   currentWeightKg: 6.4,
   targetWeightKg: 5.2,
@@ -205,7 +210,7 @@ export function useMypageStore() {
     const { data: catData } = await supabase
       .from("cats")
       .select(
-        "cat_id, name, initial_weight_kg, current_weight_kg, target_weight_kg, body_condition, neutered, profile_image_url",
+        "cat_id, name, initial_weight_kg, current_weight_kg, target_weight_kg, body_condition, neutered, birth_year_month, profile_image_url",
       )
       .eq("user_id", user.id)
       .is("deleted_at", null)
@@ -297,6 +302,8 @@ export function useMypageStore() {
     return {
       name: catRow.name,
       bodyLabel: BODY_LABELS[catRow.body_condition ?? ""] ?? "체중 관리 중",
+      bodyCondition: catRow.body_condition,
+      birthYearMonth: catRow.birth_year_month,
       initialWeightKg: Number(catRow.initial_weight_kg ?? currentWeightKg),
       currentWeightKg,
       targetWeightKg: Number(catRow.target_weight_kg ?? 5.2),
@@ -514,6 +521,59 @@ export function useMypageStore() {
       return { ok: true, message: "계정과 모든 고양이 기록이 영구 삭제되었어요." };
     },
     [session, catRow],
+  );
+
+  const updateCatProfile = useCallback(
+    async (input: CatProfileInput): Promise<ActionResult> => {
+      if (!session || !catRow) {
+        return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
+      }
+
+      const trimmedName = input.name.trim();
+      if (!trimmedName) {
+        return { ok: false, error: "고양이 이름을 입력해 주세요." };
+      }
+      if (trimmedName.length > 20) {
+        return { ok: false, error: "이름은 20자 이내로 입력해 주세요." };
+      }
+
+      const targetKg =
+        input.targetWeightKg != null ? Number(input.targetWeightKg.toFixed(2)) : null;
+      if (targetKg != null && (Number.isNaN(targetKg) || targetKg < 0.5 || targetKg > 25)) {
+        return { ok: false, error: "고양이 체중은 0.5kg에서 25kg 사이로 입력해 주세요." };
+      }
+
+      const birth = input.birthYearMonth?.trim() || null;
+      const currentMonth = getTodayKst().slice(0, 7);
+      if (birth) {
+        if (!/^\d{4}-\d{2}$/.test(birth)) {
+          return { ok: false, error: "출생 연월을 YYYY-MM 형식으로 입력해 주세요." };
+        }
+        if (birth > currentMonth) {
+          return { ok: false, error: "현재보다 이전 날짜로 선택해 주세요." };
+        }
+      }
+
+      const { error } = await supabase
+        .from("cats")
+        .update({
+          name: trimmedName,
+          target_weight_kg: targetKg,
+          body_condition: input.bodyCondition ?? null,
+          neutered: input.neutered,
+          birth_year_month: birth,
+        })
+        .eq("cat_id", catRow.cat_id)
+        .eq("user_id", session.userId);
+
+      if (error) {
+        return { ok: false, error: "잠시 저장하지 못했어요. 다시 시도해 주세요." };
+      }
+
+      await refreshCatAndLogs();
+      return { ok: true, message: "고양이 프로필과 목표 체중을 저장했어요." };
+    },
+    [session, catRow, refreshCatAndLogs],
   );
 
   const updateCatPhoto = useCallback(
@@ -760,6 +820,7 @@ export function useMypageStore() {
     logout,
     updateAccount,
     deleteAccount,
+    updateCatProfile,
     updateCatPhoto,
     saveLog,
     deleteLog,

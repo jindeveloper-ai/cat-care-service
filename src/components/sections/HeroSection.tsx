@@ -8,6 +8,8 @@ import { calculateGoalProgress, calculateRecommendedKcal } from "../../lib/calor
 export interface HeroCatSnapshot {
   name: string;
   bodyLabel: string;
+  bodyCondition?: "UNDERWEIGHT" | "IDEAL" | "OVERWEIGHT" | "OBESE" | null;
+  birthYearMonth?: string | null;
   initialWeightKg: number;
   currentWeightKg: number;
   targetWeightKg: number;
