@@ -50,6 +50,8 @@ export interface CatReminder {
   memo?: string | null;
 }
 
+export type CatReminderInput = Omit<CatReminder, "reminderId" | "lastCompletedAt">;
+
 export interface ActionResult {
   ok: boolean;
   message?: string;
