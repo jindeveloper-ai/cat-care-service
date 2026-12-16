@@ -1752,10 +1752,57 @@ input {
   font-size: 13px;
 }
 
+.report-page-card__head {
+  align-items: center;
+}
+
+.report-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-month-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-grey-700);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.report-month-picker input {
+  width: 158px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.report-filter-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.report-period-label {
+  margin: -4px 0 0;
+  color: var(--color-grey-600);
+  font-size: 13px;
+}
+
 .report-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+
+.report-chart-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
 
 .report-chart-box {
@@ -1767,6 +1814,61 @@ input {
   border: 1px solid var(--color-grey-200);
   border-radius: var(--radius-xl);
   background: var(--color-grey-50);
+}
+
+.report-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 180px;
+  color: var(--color-grey-600);
+  text-align: center;
+}
+
+.report-empty-state p {
+  max-width: 360px;
+  margin: 0;
+  color: var(--color-grey-700);
+  font-size: 14px;
+}
+
+.report-single-weight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-grey-700);
+  font-size: 13px;
+}
+
+.report-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.report-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+}
+
+.report-metric strong {
+  color: var(--color-grey-900);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.report-metric__hint {
+  color: var(--color-grey-600);
+  font-size: 12px;
 }
 
 .report-chart {
@@ -2357,6 +2459,10 @@ input {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     align-items: center;
     gap: 20px;
+  }
+
+  .report-page-card__head {
+    align-items: flex-end;
   }
 
   .compare-grid {

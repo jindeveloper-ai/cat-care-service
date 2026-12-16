@@ -13,6 +13,7 @@ export interface HeroCatSnapshot {
   initialWeightKg: number;
   currentWeightKg: number;
   targetWeightKg: number;
+  targetWeightSet: boolean;
   deltaFromPrevKg: number;
   neutered: boolean;
   streakDays: number;
@@ -25,6 +26,7 @@ const DEFAULT_SNAPSHOT: HeroCatSnapshot = {
   initialWeightKg: 6.8,
   currentWeightKg: 6.35,
   targetWeightKg: 5.2,
+  targetWeightSet: false,
   deltaFromPrevKg: -0.05,
   neutered: true,
   streakDays: 4,

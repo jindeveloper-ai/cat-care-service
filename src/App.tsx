@@ -70,6 +70,11 @@ const ReportHeroSection = lazy(() =>
     default: module.ReportHeroSection,
   })),
 );
+const ReportBodySection = lazy(() =>
+  import("./components/sections/ReportBodySection").then((module) => ({
+    default: module.ReportBodySection,
+  })),
+);
 
 interface RouteMeta {
   eyebrow: string;
@@ -169,7 +174,8 @@ function App() {
     normalized === "/guide" ||
     normalized === "/guide/weight" ||
     normalized === "/guide/kcal" ||
-    normalized === "/reminders";
+    normalized === "/reminders" ||
+    normalized === "/report";
   const route = ROUTE_META[normalized];
 
   return (
@@ -295,6 +301,12 @@ function App() {
           ) : normalized === "/report" ? (
             <div className="page-stack">
               <ReportHeroSection {...ROUTE_META["/report"]} />
+              <ReportBodySection
+                isAuthenticated={store.isAuthenticated}
+                cat={store.catSnapshot}
+                logs={store.logs}
+                onNavigate={navigate}
+              />
             </div>
           ) : (
             <section className="route-card" aria-live="polite">

@@ -15,7 +15,8 @@ import type {
 } from "../../features/mypage/mypage.types";
 import { ReminderModal } from "../../features/reminders/ReminderModal";
 import { getTodayKst } from "../../features/mypage/mypage.validation";
-import { buildReportSummary, type ReportPeriod, type WeightPoint } from "../../lib/report";
+import { buildReportSummary, type ReportPeriod } from "../../lib/report";
+import { WeightTrendChart } from "./WeightTrendChart";
 
 interface HomeBodySectionProps {
   isAuthenticated: boolean;
@@ -112,86 +113,6 @@ function formatReminderTime(iso: string): string {
     minute: "2-digit",
     hour12: false,
   }).format(date);
-}
-
-function WeightSparkChart({
-  points,
-  targetWeightKg,
-  unitLabel,
-}: {
-  points: WeightPoint[];
-  targetWeightKg: number;
-  unitLabel: "일평균" | "월평균";
-}) {
-  const width = 320;
-  const height = 132;
-  const padX = 24;
-  const padY = 18;
-
-  const values = [...points.map((p) => p.weightKg), targetWeightKg];
-  const minVal = Math.min(...values) - 0.15;
-  const maxVal = Math.max(...values) + 0.15;
-  const span = Math.max(0.2, maxVal - minVal);
-
-  const toX = (idx: number) =>
-    points.length === 1
-      ? width / 2
-      : padX + (idx / (points.length - 1)) * (width - padX * 2);
-  const toY = (val: number) => padY + ((maxVal - val) / span) * (height - padY * 2 - 14);
-
-  const targetY = toY(targetWeightKg);
-  const polyline = points.map((p, i) => `${toX(i).toFixed(1)},${toY(p.weightKg).toFixed(1)}`).join(" ");
-
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className="report-chart"
-      role="img"
-      aria-label={`체중 추이 그래프, 최근 ${points[points.length - 1]?.weightKg.toFixed(2)}kg, 목표 ${targetWeightKg.toFixed(2)}kg`}
-    >
-      <line
-        x1={padX}
-        y1={targetY}
-        x2={width - padX}
-        y2={targetY}
-        stroke="#12B886"
-        strokeWidth="1.5"
-        strokeDasharray="4 4"
-      />
-      <text x={width - padX} y={Math.max(12, targetY - 5)} textAnchor="end" className="report-chart__target">
-        목표 {targetWeightKg.toFixed(2)}kg
-      </text>
-
-      {points.length >= 2 && (
-        <polyline
-          fill="none"
-          stroke="#E86A17"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          points={polyline}
-        />
-      )}
-
-      {points.map((p, i) => {
-        const cx = toX(i);
-        const cy = toY(p.weightKg);
-        return (
-          <g key={p.key}>
-            <circle cx={cx} cy={cy} r="4" fill="#FFFFFF" stroke="#E86A17" strokeWidth="2.5">
-              <title>{`${p.label}: ${unitLabel} ${p.weightKg.toFixed(2)}kg (${p.sampleCount}회)`}</title>
-            </circle>
-            <text x={cx} y={Math.max(12, cy - 8)} textAnchor="middle" className="report-chart__axis">
-              {p.weightKg.toFixed(2)}kg
-            </text>
-            <text x={cx} y={height - 4} textAnchor="middle" className="report-chart__axis">
-              {p.label}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
-  );
 }
 
 export function HomeBodySection({
@@ -412,7 +333,7 @@ export function HomeBodySection({
         <div className="report-grid">
           <div className="report-chart-box">
             {report.weightPoints.length >= 1 ? (
-              <WeightSparkChart
+              <WeightTrendChart
                 points={report.weightPoints}
                 targetWeightKg={cat.targetWeightKg}
                 unitLabel={report.unitLabel}
