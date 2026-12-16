@@ -12,6 +12,8 @@ description: Apply these shared development, validation, and dependency-integrit
 - Consult `toss.md` for Toss Design System reference tokens, components, typography, and interaction patterns; apply them consistently with the Cat Care Service brand and frontend guide.
 - Treat the requirements document as the source for product behavior and scope, and the frontend guide as the source for frontend design and implementation. If they conflict or leave an important decision open, ask before making a consequential product or UX choice.
 - Follow `docs/GIT_RULES.md` for branch, commit, release-note, environment-file, and pre-upload security requirements.
+- Use the workspace Serena MCP for cross-file symbol navigation and refactoring when available; prefer built-in search for simple lookups.
+- Apply `.github/copilot-instructions.md` for the project-local Ponytail/Caveman minimal-change guidance in Copilot.
 
 ## Stack and implementation
 

@@ -2,10 +2,10 @@
 
 ## Branches
 
-- `main` contains production-ready code. Do not develop directly on `main`.
+- `default` contains production-ready code. Do not develop directly on `default`.
 - `develop` is the integration branch for completed work.
 - Create work branches from `develop`: `feature/<short-name>`, `fix/<short-name>`, or `docs/<short-name>`.
-- Merge reviewed, validated work into `develop`; merge a release-ready `develop` into `main`.
+- Merge reviewed, validated work into `develop`; merge a release-ready `develop` into `default`.
 - Keep branches focused and remove them after they are merged.
 
 ## Commits
