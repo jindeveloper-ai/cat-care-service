@@ -80,6 +80,25 @@ export const NAV_SEARCH_ITEMS: ReadonlyArray<SearchItem> = [
     snippet: "매일 밥 시간과 매주 체중 측정 알림을 놓치지 않게 챙겨요.",
     keywords: ["알림", "급여 알림", "반복", "스케줄", "밥", "투약"],
   },
+  {
+    id: "nav_mypage",
+    title: "마이페이지 · 고양이 상태 기록",
+    category: "마이페이지",
+    scope: "LOG",
+    path: "/mypage",
+    snippet: "회원정보 수정, 고양이 상태 기록 조회·수정, 회원탈퇴를 관리해요.",
+    keywords: ["마이페이지", "회원정보", "탈퇴", "배변", "음수량", "투약", "기록"],
+    requiresAuth: true,
+  },
+  {
+    id: "nav_login",
+    title: "이메일 로그인",
+    category: "계정",
+    scope: "GUIDE",
+    path: "/login",
+    snippet: "이메일과 비밀번호로 로그인해 내 고양이 기록을 확인해요.",
+    keywords: ["로그인", "계정", "이메일", "비밀번호"],
+  },
 ];
 
 export function normalizePath(path: string): string {

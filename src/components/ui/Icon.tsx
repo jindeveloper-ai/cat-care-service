@@ -11,7 +11,13 @@ export type IconName =
   | "refresh"
   | "arrowRight"
   | "flame"
-  | "trendingDown";
+  | "trendingDown"
+  | "logout"
+  | "edit"
+  | "delete"
+  | "add"
+  | "check"
+  | "photoCamera";
 
 interface IconProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
   name: IconName;
@@ -31,6 +37,12 @@ const GLYPHS: Record<IconName, string> = {
   arrowRight: "arrow_forward",
   flame: "local_fire_department",
   trendingDown: "trending_down",
+  logout: "logout",
+  edit: "edit",
+  delete: "delete",
+  add: "add",
+  check: "check_circle",
+  photoCamera: "photo_camera",
 };
 
 export function Icon({
