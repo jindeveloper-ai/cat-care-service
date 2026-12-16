@@ -1751,6 +1751,15 @@ input {
   font-size: 13px;
 }
 
+.route-loading {
+  padding: 20px;
+  border: 1px solid var(--color-grey-200);
+  border-radius: var(--radius-xl);
+  background: var(--color-white);
+  color: var(--color-grey-600);
+  text-align: center;
+}
+
 .route-card {
   display: flex;
   flex-direction: column;

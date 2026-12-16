@@ -74,14 +74,13 @@ export function KcalGuideHero({ cat, onNavigate }: KcalGuideHeroProps) {
         </Badge>
 
         <h1 id="kcal-guide-hero-heading" className="hero__title">
-          우리 뚱냥이 하루 급여량,
+          우리 고양이 하루 급여량,
           <br />
-          RER·DER로 3초 만에 계산해요
+          3초 만에 계산해요
         </h1>
 
         <p className="hero__desc">
-          현재 체중과 관리 목표, 사료 열량만 입력하면 하루 권장 칼로리와 1끼 적정 급여량(g), 간식
-          상한선까지 바로 알려드려요.
+          하루 권장 칼로리와 1끼 적정 급여량(g), 간식 상한선까지 바로 알려드려요.
         </p>
 
         <div className="hero__cta-row">
@@ -206,8 +205,7 @@ export function KcalGuideHero({ cat, onNavigate }: KcalGuideHeroProps) {
         </div>
 
         <p className="hero-card__footnote">
-          RER = 70 × 체중^0.75, 감량 목표 DER = RER × 0.8 기준 참고 가이드예요. 질병·노령묘 등
-          특수 식단은 수의사 선생님과 상담해 주세요.
+          질병·노령묘 등 특수 식단은 수의사 선생님과 상담해 주세요.
         </p>
       </article>
     </section>
