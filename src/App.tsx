@@ -60,6 +60,11 @@ const RemindersHeroSection = lazy(() =>
     default: module.RemindersHeroSection,
   })),
 );
+const RemindersBodySection = lazy(() =>
+  import("./components/sections/RemindersBodySection").then((module) => ({
+    default: module.RemindersBodySection,
+  })),
+);
 
 interface RouteMeta {
   eyebrow: string;
@@ -91,7 +96,7 @@ const ROUTE_META: Record<string, RouteMeta> = {
   "/reminders": {
     eyebrow: "UI-003 반복 알림",
     title: "급여·체중 알림 관리",
-    description: "매일 밥 시간과 매주 체중 측정 알림을 놓치지 않게 챙겨드려요.",
+    description: "급여·체중·투약 일정을 등록하고 반복 주기에 맞춰 관리해요.",
   },
   "/report": {
     eyebrow: "UI-004 리포트",
@@ -269,6 +274,17 @@ function App() {
           ) : normalized === "/reminders" ? (
             <div className="page-stack">
               <RemindersHeroSection {...ROUTE_META["/reminders"]} />
+              <RemindersBodySection
+                isAuthenticated={store.isAuthenticated}
+                reminders={store.reminders}
+                onNavigate={navigate}
+                onAddReminder={store.addReminder}
+                onUpdateReminder={store.updateReminder}
+                onSetReminderEnabled={store.setReminderEnabled}
+                onDeleteReminder={store.deleteReminder}
+                onCompleteReminder={store.completeReminder}
+                onSeedReminders={store.seedDefaultReminders}
+              />
             </div>
           ) : (
             <section className="route-card" aria-live="polite">

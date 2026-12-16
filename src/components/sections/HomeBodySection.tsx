@@ -222,13 +222,13 @@ export function HomeBodySection({
       .slice(0, 5);
   }, [isAuthenticated, reminders]);
 
-  const hasDailyScheduledForTomorrow = useMemo(
+  const hasRepeatCompletedToday = useMemo(
     () =>
       isAuthenticated &&
       reminders.some(
         (item) =>
           item.isEnabled &&
-          item.repeatRule === "DAILY" &&
+          item.repeatRule !== "NONE" &&
           isCompletedTodayKst(item.lastCompletedAt),
       ),
     [isAuthenticated, reminders],
@@ -270,7 +270,9 @@ export function HomeBodySection({
         <div className="section-head">
           <div>
             <h2 id="reminders-heading">다가오는 알림</h2>
-            <p className="section-head__sub">완료하면 목록에서 사라지고, 매일 알림은 내일 자동 추가돼요.</p>
+            <p className="section-head__sub">
+              완료한 반복 일정은 다음 주기에 다시 표시돼요.
+            </p>
           </div>
           <Button
             variant="secondary"
@@ -300,8 +302,8 @@ export function HomeBodySection({
         {activeReminders.length === 0 ? (
           <div className="empty-card">
             <p>
-              {hasDailyScheduledForTomorrow
-                ? "오늘 알림을 모두 완료했어요! 매일 알림은 내일 자동으로 다시 떠요."
+              {hasRepeatCompletedToday
+                ? "오늘 알림을 모두 완료했어요! 반복 일정은 다음 주기에 다시 표시돼요."
                 : "다가오는 알림이 없어요. 새 알림을 추가하거나 기본 루틴을 켜볼까요?"}
             </p>
             <div className="chip-group">
@@ -319,7 +321,7 @@ export function HomeBodySection({
                 <Icon name="add" size={16} />
                 새 알림 추가
               </Button>
-              {!hasDailyScheduledForTomorrow && (
+              {!hasRepeatCompletedToday && (
                 <Button
                   variant="secondary"
                   size="s"
@@ -370,7 +372,7 @@ export function HomeBodySection({
 
         <p className="body-card__footnote">
           <Icon name="notifications" size={16} />
-          <span>알림을 켜면 밥 시간과 체중 측정일을 놓치지 않아요.</span>
+          <span>앱 안에서 일정을 등록하고 완료 여부를 관리해요. 푸시 알림은 발송되지 않아요.</span>
         </p>
       </section>
 

@@ -1707,6 +1707,31 @@ input {
   white-space: nowrap;
 }
 
+.reminders-filters {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.reminder-row {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.reminder-row--disabled {
+  opacity: 0.72;
+}
+
+.reminder-row__time {
+  white-space: normal;
+}
+
+.reminder-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
 .body-card__footnote {
   display: flex;
   align-items: center;

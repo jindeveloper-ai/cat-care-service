@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import type { HeroCatSnapshot } from "../../components/sections/HeroSection";
 import { supabase } from "../../lib/supabase";
+import { getNextReminderSchedule } from "../reminders/reminderSchedule";
 import type {
   ActionResult,
   ActivityMood,
@@ -114,19 +115,10 @@ function mapReminderRow(row: DbReminderRow): CatReminder {
   };
 }
 
-function scheduleTomorrowSameKstTime(iso: string): string {
-  const source = new Date(iso);
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Seoul",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(Number.isNaN(source.getTime()) ? new Date() : source);
-
-  const tomorrow = new Date(`${getTodayKst()}T00:00:00Z`);
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-  const tomorrowDate = tomorrow.toISOString().slice(0, 10);
-  return new Date(`${tomorrowDate}T${parts}:00+09:00`).toISOString();
+function addKstDays(date: string, days: number): string {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
 }
 
 function resizeImageToBlob(file: File): Promise<Blob> {
@@ -704,13 +696,12 @@ export function useMypageStore() {
       return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
     }
     const now = new Date();
-    const evening = new Date(now);
-    evening.setHours(19, 0, 0, 0);
-    if (evening.getTime() <= now.getTime()) evening.setDate(evening.getDate() + 1);
-
-    const nextWeek = new Date(now);
-    nextWeek.setDate(nextWeek.getDate() + 3);
-    nextWeek.setHours(9, 0, 0, 0);
+    const todayKst = getTodayKst();
+    const todayEvening = new Date(`${todayKst}T19:00:00+09:00`);
+    const evening = todayEvening.getTime() > now.getTime()
+      ? todayEvening
+      : new Date(`${addKstDays(todayKst, 1)}T19:00:00+09:00`);
+    const nextWeek = new Date(`${addKstDays(todayKst, 3)}T09:00:00+09:00`);
 
     const { error } = await supabase.from("reminders").insert([
       {
@@ -767,43 +758,130 @@ export function useMypageStore() {
     [session, catRow, refreshCatAndLogs],
   );
 
+  const updateReminder = useCallback(
+    async (reminderId: string, input: CatReminderInput): Promise<ActionResult> => {
+      if (!session || !catRow) {
+        return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
+      }
+      const { data, error } = await supabase
+        .from("reminders")
+        .update({
+          category: input.category,
+          title: input.title.trim(),
+          scheduled_at: input.scheduledAt,
+          repeat_rule: input.repeatRule,
+          is_enabled: input.isEnabled,
+          memo: input.memo?.trim() || null,
+        })
+        .eq("reminder_id", reminderId)
+        .eq("user_id", session.userId)
+        .eq("cat_id", catRow.cat_id)
+        .select("reminder_id")
+        .maybeSingle();
+
+      if (error || !data) {
+        return { ok: false, error: "알림을 수정하지 못했어요. 권한을 확인하고 다시 시도해 주세요." };
+      }
+      await refreshCatAndLogs();
+      return { ok: true, message: "알림을 수정했어요." };
+    },
+    [session, catRow, refreshCatAndLogs],
+  );
+
+  const setReminderEnabled = useCallback(
+    async (reminderId: string, isEnabled: boolean): Promise<ActionResult> => {
+      if (!session || !catRow) {
+        return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
+      }
+      const { data, error } = await supabase
+        .from("reminders")
+        .update({ is_enabled: isEnabled })
+        .eq("reminder_id", reminderId)
+        .eq("user_id", session.userId)
+        .eq("cat_id", catRow.cat_id)
+        .select("reminder_id")
+        .maybeSingle();
+
+      if (error || !data) {
+        return { ok: false, error: "알림 상태를 변경하지 못했어요. 다시 시도해 주세요." };
+      }
+      await refreshCatAndLogs();
+      return { ok: true, message: isEnabled ? "알림을 켰어요." : "알림을 껐어요." };
+    },
+    [session, catRow, refreshCatAndLogs],
+  );
+
+  const deleteReminder = useCallback(
+    async (reminderId: string): Promise<ActionResult> => {
+      if (!session || !catRow) {
+        return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
+      }
+      const { data, error } = await supabase
+        .from("reminders")
+        .delete()
+        .eq("reminder_id", reminderId)
+        .eq("user_id", session.userId)
+        .eq("cat_id", catRow.cat_id)
+        .select("reminder_id")
+        .maybeSingle();
+
+      if (error || !data) {
+        return { ok: false, error: "알림을 삭제하지 못했어요. 다시 시도해 주세요." };
+      }
+      await refreshCatAndLogs();
+      return { ok: true, message: "알림을 삭제했어요." };
+    },
+    [session, catRow, refreshCatAndLogs],
+  );
+
   const completeReminder = useCallback(
     async (reminder: CatReminder): Promise<ActionResult> => {
-      if (!session) {
+      if (!session || !catRow) {
         return { ok: false, error: "로그인이 필요해요. 다시 로그인해 주세요." };
       }
 
       const nowIso = new Date().toISOString();
-      const isDaily = reminder.repeatRule === "DAILY";
-      const updatePayload = isDaily
-        ? {
-            scheduled_at: scheduleTomorrowSameKstTime(reminder.scheduledAt),
-            last_completed_at: nowIso,
-            is_enabled: true,
-          }
-        : {
-            is_enabled: false,
-            last_completed_at: nowIso,
-          };
+      const nextScheduledAt =
+        reminder.repeatRule === "NONE"
+          ? null
+          : getNextReminderSchedule(reminder.scheduledAt, reminder.repeatRule);
+      if (reminder.repeatRule !== "NONE" && !nextScheduledAt) {
+        return { ok: false, error: "알림의 예정 날짜를 확인하지 못했어요. 알림을 수정해 주세요." };
+      }
+      const updatePayload =
+        nextScheduledAt === null
+          ? {
+              is_enabled: false,
+              last_completed_at: nowIso,
+            }
+          : {
+              scheduled_at: nextScheduledAt,
+              is_enabled: true,
+              last_completed_at: nowIso,
+            };
 
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("reminders")
         .update(updatePayload)
         .eq("reminder_id", reminder.reminderId)
-        .eq("user_id", session.userId);
+        .eq("user_id", session.userId)
+        .eq("cat_id", catRow.cat_id)
+        .select("reminder_id")
+        .maybeSingle();
 
-      if (error) {
+      if (error || !data) {
         return { ok: false, error: "알림 완료 처리를 저장하지 못했어요. 다시 시도해 주세요." };
       }
       await refreshCatAndLogs();
       return {
         ok: true,
-        message: isDaily
-          ? "완료했어요! 매일 알림은 내일 자동으로 다시 추가돼요."
-          : "알림을 완료했어요.",
+        message:
+          reminder.repeatRule === "NONE"
+            ? "알림을 완료했어요."
+            : "완료했어요! 다음 반복 주기에 다시 표시돼요.",
       };
     },
-    [session, refreshCatAndLogs],
+    [session, catRow, refreshCatAndLogs],
   );
 
   return {
@@ -825,6 +903,9 @@ export function useMypageStore() {
     saveLog,
     deleteLog,
     addReminder,
+    updateReminder,
+    setReminderEnabled,
+    deleteReminder,
     seedDefaultReminders,
     completeReminder,
   };
