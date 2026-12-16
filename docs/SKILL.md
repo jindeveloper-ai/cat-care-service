@@ -7,8 +7,8 @@ description: Apply these shared development, validation, and dependency-integrit
 
 ## Product references
 
-- Before implementing or changing product behavior or UI, consult `PetCare_MVP_Requirements_v2.xlsx` for MVP scope, functional requirements, data/API contracts, and acceptance criteria.
-- Consult `PetCare_MVP_Frontend_Guide_v4.docx` for frontend architecture, screen flows, interaction patterns, accessibility, and implementation guidance.
+- Before implementing or changing product behavior or UI, consult the [MVP Requirements Google Sheet](https://docs.google.com/spreadsheets/d/15H_lFbB5ZYJU4VvHbCyaTGPRn4SqZKx4rUdyQlOiJNs/edit?gid=1900000001#gid=1900000001) for MVP scope, functional requirements, data/API contracts, and acceptance criteria.
+- Consult the [MVP Frontend Guide Google Doc](https://docs.google.com/document/d/1Ie4rpC-8ITO5AuBiAss88wtYSm9g46UVOagT5xzGPg0/edit?tab=t.0) for frontend architecture, screen flows, interaction patterns, accessibility, and implementation guidance.
 - Consult `toss.md` for Toss Design System reference tokens, components, typography, and interaction patterns; apply them consistently with the Cat Care Service brand and frontend guide.
 - Treat the requirements document as the source for product behavior and scope, and the frontend guide as the source for frontend design and implementation. If they conflict or leave an important decision open, ask before making a consequential product or UX choice.
 - Follow `docs/GIT_RULES.md` for branch, commit, release-note, environment-file, and pre-upload security requirements.
@@ -19,7 +19,7 @@ description: Apply these shared development, validation, and dependency-integrit
 
 - This is a React, TypeScript, and Vite application.
 - Use strict TypeScript; avoid `any` and model data and component props explicitly.
-- Consult `PetCare_MVP_Frontend_Guide_v4.docx` before building UI. Break screens into focused components, and reuse existing components or extract shared components when the same UI or behavior is used in multiple places.
+- Consult the MVP Frontend Guide Google Doc before building UI. Break screens into focused components, and reuse existing components or extract shared components when the same UI or behavior is used in multiple places.
 - Prefer concise, straightforward code. Avoid unnecessary abstractions, duplication, and indirection while keeping types and behavior clear.
 - Build UI with accessible semantic HTML and responsive CSS.
 - Keep components focused. Put shared styles in `src/index.css` unless a component needs isolated styling.
