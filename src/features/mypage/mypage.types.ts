@@ -31,9 +31,24 @@ export interface CatHealthLog {
   medicationNote?: string | null;
   activityMood?: ActivityMood | null;
   symptomVetMemo?: string | null;
+  createdAt?: string;
 }
 
-export type CatHealthLogInput = Omit<CatHealthLog, "logId">;
+export type CatHealthLogInput = Omit<CatHealthLog, "logId" | "createdAt">;
+
+export type ReminderCategory = "MEAL" | "WEIGH_IN" | "CARE";
+export type RepeatRule = "NONE" | "DAILY" | "WEEKLY" | "MONTHLY";
+
+export interface CatReminder {
+  reminderId: string;
+  category: ReminderCategory;
+  title: string;
+  scheduledAt: string;
+  repeatRule: RepeatRule;
+  isEnabled: boolean;
+  lastCompletedAt?: string | null;
+  memo?: string | null;
+}
 
 export interface ActionResult {
   ok: boolean;
